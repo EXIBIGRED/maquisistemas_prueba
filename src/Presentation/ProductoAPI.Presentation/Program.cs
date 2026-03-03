@@ -86,7 +86,11 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "ProductoAPI V1");
+        c.RoutePrefix = string.Empty; // Serve Swagger UI at app root in development
+    });
 }
 
 // Middleware personalizado para logging

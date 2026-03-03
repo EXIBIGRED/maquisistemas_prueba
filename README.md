@@ -79,7 +79,9 @@ Cache de Estados
 - Implementacion: IMemoryCache
 
 Descuentos desde Servicio Externo
-- Obtiene descuentos basados en ProductId
+- Obtiene descuentos basados en ProductId mediante la interfaz `IDiscountService`.
+- En la implementación actual el valor se **simula localmente** (productoId % 20) para permitir ejecución offline.
+  Puedes cambiar `DiscountService` para llamar a un API real (por ejemplo un endpoint de mockapi.io) si lo deseas.
 - Calcula: FinalPrice = Price * (100 - Discount) / 100
 
 Persistencia Local
