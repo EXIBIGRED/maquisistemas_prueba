@@ -1,241 +1,149 @@
 # Producto API - .NET Core REST API
 
-## Descripción
+## Descripcion
 
-API RESTful desarrollada en **.NET Core 10.0** para la gestión de productos. El proyecto implementa patrones de arquitectura modernos, principios SOLID, Clean Code, y utiliza un enfoque TDD (Test-Driven Development).
+API RESTful desarrollada en .NET Core 10.0 para la gestion de productos. El proyecto implementa patrones de arquitectura modernos, principios SOLID, Clean Code, y utiliza un enfoque TDD (Test-Driven Development).
 
-## 🏗️ Arquitectura
+## Arquitectura
 
-El proyecto está estructurado en **arquitectura de N-capas** siguiendo las mejores prácticas:
+El proyecto esta estructurado en arquitectura de N-capas siguiendo las mejores practicas:
 
 ```
 ProductoAPI/
 ├── src/
 │   ├── Domain/                      # Capa de Dominio (Entidades, Interfaces)
-│   │   └── ProductoAPI.Domain/
-│   │       ├── Entities/            # Entidades del negocio
-│   │       └── Interfaces/          # Contratos (Abstracción)
-│   │
-│   ├── Application/                 # Capa de Aplicación (Casos de Uso, DTOs)
-│   │   └── ProductoAPI.Application/
-│   │       ├── Commands/            # Comandos CQRS
-│   │       ├── Queries/             # Queries CQRS
-│   │       ├── Handlers/            # Handlers MediatR
-│   │       ├── DTOs/                # Data Transfer Objects
-│   │       └── Validators/          # Validadores FluentValidation
-│   │
+│   ├── Application/                 # Capa de Aplicacion (Casos de Uso, DTOs)
 │   ├── Infrastructure/              # Capa de Infraestructura (Persistencia, Servicios)
-│   │   └── ProductoAPI.Infrastructure/
-│   │       ├── Data/                # DbContext, Migraciones
-│   │       ├── Repositories/        # Repository Pattern
-│   │       ├── Services/            # Servicios (Caché, Descuentos)
-│   │       └── Logging/             # Logging
-│   │
-│   ├── Presentation/                # Capa de Presentación (API)
-│   │   └── ProductoAPI.Presentation/
-│   │       ├── Controllers/         # Controladores REST
-│   │       ├── Middleware/          # Middlewares personalizados
-│   │       ├── Program.cs           # Configuración e inyección de dependencias
-│   │       └── appsettings.json     # Configuración
-│   │
-│   └── Tests/                       # Capa de Tests
-│       └── ProductoAPI.Tests/
-│           └── Handlers/            # Tests unitarios
+│   ├── Presentation/                # Capa de Presentacion (API)
+│   └── Tests/                       # Tests unitarios
 │
-└── ProductoAPI.sln                  # Solución Visual Studio
+└── ProductoAPI.sln                  # Solucion Visual Studio
 ```
 
-## 🎯 Patrones Implementados
+## Patrones Implementados
 
-### 1. **CQRS (Command Query Responsibility Segregation)**
-Separación entre comandos (escritura) y queries (lectura):
-- **Comandos**: CreateProductoCommand, UpdateProductoCommand
-- **Queries**: GetProductoByIdQuery
-- **Handlers**: Contienen la lógica de negocio
+CQRS (Command Query Responsibility Segregation)
+- Separacion entre comandos (escritura) y queries (lectura)
+- Handlers: CreateProductoCommandHandler, UpdateProductoCommandHandler, GetProductoByIdQueryHandler
 
-### 2. **Mediator Pattern** (MediatR)
-Desacoplamiento de la lógica de negocio:
-- Los controladores envían requests a través de MediatR
-- Los handlers procesan la requests de forma aislada
-- Fácil mantenimiento y testing
+Mediator Pattern (MediatR)
+- Desacoplamiento de la logica de negocio
+- Los controladores envian requests a traves de MediatR
 
-### 3. **Repository Pattern**
-Abstracción del acceso a datos:
-- Interface `IProductoRepository` define el contrato
-- `ProductoRepository` implementa la lógica de persistencia
+Repository Pattern
+- Interface: IProductoRepository
+- Implementacion: ProductoRepository
+- Abstraccion del acceso a datos
+
+Dependency Injection
+- Inyeccion de dependencias en Program.cs
 - Mayor testabilidad y flexibilidad
 
-### 4. **Dependency Injection**
-Inyección de dependencias en el programa principal:
-```csharp
-builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
-builder.Services.AddScoped<IProductoStatusCache, ProductoStatusCacheService>();
-builder.Services.AddScoped<IDiscountService, DiscountService>();
-```
+Validacion Fluida (FluentValidation)
+- CreateProductoRequestValidator
+- UpdateProductoRequestValidator
 
-### 5. **Validación Fluida (FluentValidation)**
-Validadores reutilizables y mantenibles:
-- `CreateProductoRequestValidator`
-- `UpdateProductoRequestValidator`
-- Mensajes de error claros y localizables
+## Principios SOLID Aplicados
 
-## 📋 Principios SOLID Aplicados
+Single Responsibility: Cada clase tiene una única responsabilidad
+Open/Closed: Abierto para extension, cerrado para modificacion
+Liskov Substitution: Los servicios son intercambiables a traves de interfaces
+Interface Segregation: Interfaces especificas y pequenas
+Dependency Inversion: Dependencia en abstracciones, no en implementaciones
 
-- **S - Single Responsibility**: Cada clase tiene una única responsabilidad
-- **O - Open/Closed**: Abierto para extensión, cerrado para modificación
-- **L - Liskov Substitution**: Los servicios son intercambiables a través de interfaces
-- **I - Interface Segregation**: Interfaces específicas y pequeñas
-- **D - Dependency Inversion**: Dependencia en abstracciones, no en implementaciones
+## Funcionalidades Principales
 
-## 🔑 Funcionalidades Principales
+INSERT (POST)
+- Endpoint: POST /api/v1/productos
+- Crear nuevo producto
+- Response: 201 Created
 
-### 1. **CRUD de Productos**
-- ✅ `POST /api/v1/productos` - Crear producto
-- ✅ `GET /api/v1/productos/{id}` - Obtener producto por ID
-- ✅ `PUT /api/v1/productos/{id}` - Actualizar producto
+UPDATE (PUT)
+- Endpoint: PUT /api/v1/productos/{id}
+- Actualizar producto existente
+- Response: 200 OK
 
-### 2. **Logging de Requests**
-- Tiempo de respuesta registrado en archivo: `logs/requests-YYYY-MM-DD.txt`
-- Formato: `Method, Path, Duration (ms), StatusCode`
-- Implementado vía middleware personalizado
+GET BY ID (GET)
+- Endpoint: GET /api/v1/productos/{id}
+- Obtener producto por ID
+- Retorna: StatusName (desde cache), Descuento (servicio externo), FinalPrice (calculado)
+- Response: 200 OK o 404 Not Found
 
-### 3. **Caché de Diccionario de Estados**
+Logging de Requests
+- Archivos en: logs/requests-YYYY-MM-DD.txt
+- Formato: Method, Path, Duration (ms), StatusCode
+
+Cache de Estados
 - Diccionario Status/StatusName cacheado por 5 minutos
 - Status: 0 = "Inactive", 1 = "Active"
-- Implementado con `IMemoryCache` de Microsoft
+- Implementacion: IMemoryCache
 
-### 4. **Integración con Servicio Externo**
-- Obtiene descuentos desde servicio externo (simulado)
-- Calcula: `FinalPrice = Price * (100 - Discount) / 100`
-- Manejo de errores con valores por defecto
+Descuentos desde Servicio Externo
+- Obtiene descuentos basados en ProductId
+- Calcula: FinalPrice = Price * (100 - Discount) / 100
 
-### 5. **Persistencia Local**
-- Base de datos SQLite local: `productos.db`
-- EntityFramework Core para ORM
+Persistencia Local
+- Base de datos: SQLite (productos.db)
+- ORM: Entity Framework Core
 - Campos: ProductId, Name, Status, Stock, Description, Price, CreatedAt, UpdatedAt
 
-### 6. **Documentación API (Swagger)**
-- Swagger/OpenAPI integrado
-- Accesible en: `https://localhost:5001/`
-- Documentación XML de métodos incluida
+## HTTP Status Codes
 
-## 🚀 Cómo Levantar el Proyecto
+201 Created: POST exitoso
+400 Bad Request: Validacion fallida
+200 OK: GET con exito, PUT con exito
+404 Not Found: Producto no encontrado
+500 Internal Server Error: Error del servidor
 
-### Requisitos Previos
-- **SDK de .NET 10.0** (instalado)
-- **Visual Studio 2022** o VS Code (opcional)
-- **PowerShell** o terminal compatible
+## Como Levantar el Proyecto
 
-### Paso 1: Clonar o Descargar el Proyecto
-```powershell
-cd c:\Users\ldelcarpioa\Desktop\maqui_prueba
+Requisitos Previos
+- SDK de .NET 10.0 instalado
+- Visual Studio 2022 o VS Code
+
+Paso 1: Restaurar Dependencias
 ```
-
-### Paso 2: Restaurar Dependencias
-```powershell
 dotnet restore
 ```
 
-### Paso 3: Aplicar Migraciones (Opconal - Se aplica automáticamente)
-```powershell
-cd src\Presentation\ProductoAPI.Presentation
-dotnet ef database update
+Paso 2: Compilar
+```
+dotnet build
 ```
 
-### Paso 4: Ejecutar la Aplicación
-```powershell
+Paso 3: Ejecutar
+```
 cd src\Presentation\ProductoAPI.Presentation
 dotnet run
 ```
 
-La API estará disponible en: `https://localhost:5001`
-
-### Paso 5: Acceder a Swagger
-Abrir navegador en: `https://localhost:5001/`
-
-## 📦 Dependencias Principales
-
-### Paquetes NuGet
-- **MediatR**: Patrón Mediator
-- **MediatR.Extensions.Microsoft.DependencyInjection**: Integración con DI
-- **FluentValidation**: Validación fluida
-- **Swashbuckle.AspNetCore**: Documentación Swagger
-- **EntityFrameworkCore**: ORM
-- **EntityFrameworkCore.Sqlite**: Proveedor de BD
-- **Serilog**: Logging estructurado
-- **xUnit**: Testing
-- **Moq**: Mocking para tests
-- **FluentAssertions**: Assertions fluidas
-
-### Versión de .NET
-- **.NET 10.0**
-
-## 🧪 Tests Unitarios
-
-Los tests están ubicados en `src/Tests/ProductoAPI.Tests/`
-
-### Ejecución de Tests
-```powershell
-cd src\Tests\ProductoAPI.Tests
-dotnet test
+Paso 4: Acceder a Swagger
+```
+https://localhost:5001/swagger
 ```
 
-### Cobertura de Tests
-- ✅ CreateProductoCommandHandler
-  - Creación exitosa de producto
-  - Validación de status inválido
-  - Validación de precio cero
+## Ejecutar Tests
 
-- ✅ GetProductoByIdQueryHandler
-  - Obtención exitosa de producto
-  - Manejo de producto no encontrado
-  - Cálculo correcto de precio final
-
-## 📊 HTTP Status Codes Implementados
-
-| Endpoint | Método | Status Code | Descripción |
-|----------|--------|-------------|------------|
-| `/api/v1/productos` | POST | 201 Created | Producto creado exitosamente |
-| `/api/v1/productos` | POST | 400 Bad Request | Validación fallida |
-| `/api/v1/productos/{id}` | GET | 200 OK | Producto encontrado |
-| `/api/v1/productos/{id}` | GET | 404 Not Found | Producto no encontrado |
-| `/api/v1/productos/{id}` | PUT | 200 OK | Producto actualizado |
-| `/api/v1/productos/{id}` | PUT | 404 Not Found | Producto no encontrado |
-| `/api/v1/productos/{id}` | PUT | 400 Bad Request | Validación fallida |
-
-## 📝 Archivo de Logs
-
-Los logs de requests se guardan en: `logs/requests-YYYY-MM-DD.txt`
-
-**Formato de log:**
 ```
-2026-03-03 14:30:45.123 [INF] Method: POST, Path: /api/v1/productos, Duration: 45ms, StatusCode: 201
-2026-03-03 14:31:22.456 [INF] Method: GET, Path: /api/v1/productos/1, Duration: 18ms, StatusCode: 200
-2026-03-03 14:32:10.789 [ERR] Method: PUT, Path: /api/v1/productos/999, Duration: 12ms, StatusCode: 404, Error: Producto no encontrado
+dotnet test src\Tests\ProductoAPI.Tests
 ```
 
-## 🔐 Seguridad
+## Campos del Producto
 
-**Consideraciones implementadas:**
-- Validación automática de entrada
-- Manejo de excepciones con mensajes seguros
-- CORS configurado para desarrollo
-- Inyección de dependencias para mayor control
+ProductId - Identificador unico (int)
+Name - Nombre del producto (string, max 200)
+Status - Estado (0=Inactivo, 1=Activo)
+Stock - Cantidad en inventario (int)
+Description - Descripcion (string, max 1000)
+Price - Precio original (decimal)
+Discount - Porcentaje de descuento (0-100)
+FinalPrice - Precio calculado = Price * (100 - Discount) / 100
 
-## 🎨 Principios de Clean Code
+## Ejemplos de Uso
 
-1. **Nombres significativos**: Classes, métodos y variables con nombres descriptivos
-2. **Funciones pequeñas**: Cada función hace una cosa y la hace bien
-3. **Comentarios útiles**: XML documentation para métodos públicos
-4. **Manejo de errores**: Try-catch y validaciones apropiadas
-5. **DRY (Don't Repeat Yourself)**: Código reutilizable y modular
-6. **Testing**: Tests unitarios para componentes críticos
-
-## 🌐 Llamadas de Ejemplo
-
-### Crear Producto
-```http
-POST /api/v1/productos HTTP/1.1
+Crear Producto
+```
+POST /api/v1/productos
 Content-Type: application/json
 
 {
@@ -247,8 +155,8 @@ Content-Type: application/json
 }
 ```
 
-**Response (201 Created):**
-```json
+Response (201):
+```
 {
   "productId": 1,
   "name": "Laptop HP",
@@ -261,28 +169,14 @@ Content-Type: application/json
 }
 ```
 
-### Obtener Producto
-```http
-GET /api/v1/productos/1 HTTP/1.1
+Obtener Producto
+```
+GET /api/v1/productos/1
 ```
 
-**Response (200 OK):**
-```json
-{
-  "productId": 1,
-  "name": "Laptop HP",
-  "statusName": "Active",
-  "stock": 50,
-  "description": "Laptop de alto desempeño",
-  "price": 1200.00,
-  "discount": 2,
-  "finalPrice": 1176.00
-}
+Actualizar Producto
 ```
-
-### Actualizar Producto
-```http
-PUT /api/v1/productos/1 HTTP/1.1
+PUT /api/v1/productos/1
 Content-Type: application/json
 
 {
@@ -295,26 +189,62 @@ Content-Type: application/json
 }
 ```
 
-## 📚 Referencias de Arquitectura
+## Dependencias Principales
 
-Este proyecto está inspirado en:
-- Microsoft Clean Architecture (Charles Talent)
-- Domain-Driven Design (Eric Evans)
-- Clean Code: A Handbook of Agile Software Craftsmanship (Robert C. Martin)
+MediatR 12.1.1 - Mediator Pattern
+FluentValidation 11.9.1 - Validacion fluida
+Microsoft.EntityFrameworkCore 10.0.0 - ORM
+Microsoft.EntityFrameworkCore.Sqlite 10.0.0 - Proveedor SQLite
+Serilog 4.0.1 - Logging
+Swashbuckle.AspNetCore 6.4.0 - Swagger
+xUnit 2.9.3 - Testing
+Moq 4.18.4 - Mocking
+FluentAssertions 6.12.0 - Assertions
 
-## 👨‍💻 Contribuciones
+## Estructura de Capas
 
-El proyecto está listo para extensiones futuras:
-- Agregar más entidades de negocio
-- Implementar paginación en listados
-- Agregar autenticación y autorización
-- Implementar rate limiting
-- Agregar más tests de integración
+Domain
+- Entities: Producto.cs
+- Interfaces: IProductoRepository.cs, IProductoStatusCache.cs, IDiscountService.cs
 
-## 📄 Licencia
+Application
+- Commands: CreateProductoCommand.cs, UpdateProductoCommand.cs
+- Queries: GetProductoByIdQuery.cs
+- Handlers: Handlers para cada comando y query
+- DTOs: Request y Response DTOs
+- Validators: Validadores para requests
 
-Este proyecto es de código abierto y disponible bajo licencia MIT.
+Infrastructure
+- Data: ProductoDbContext.cs (Entity Framework)
+- Repositories: ProductoRepository.cs
+- Services: ProductoStatusCacheService.cs, DiscountService.cs
+- Logging: RequestLoggingService.cs
 
----
+Presentation
+- Controllers: ProductosController.cs
+- Middleware: RequestLoggingMiddleware.cs
+- Program.cs: Configuracion e inyeccion de dependencias
 
-**Desarrollado con ❤️ usando .NET Core 10.0**
+Tests
+- Handlers: Tests para CreateProductoCommandHandler, GetProductoByIdQueryHandler
+
+## Notas de Implementacion
+
+Clean Code
+- Nombres significativos en clases, metodos y variables
+- Funciones pequenas con una unica responsabilidad
+- XML documentation para metodos publicos
+- Manejo estructurado de errores
+- DRY (Don't Repeat Yourself)
+
+SOLID
+- Single Responsibility: Cada clase una responsabilidad
+- Open/Closed: Extension sin modificacion
+- Liskov Substitution: Intercambiabilidad via interfaces
+- Interface Segregation: Interfaces pequenas
+- Dependency Inversion: Dependencia en abstracciones
+
+TDD
+- Tests unitarios con xUnit
+- Mocking con Moq
+- Casos de exito y error cubiertos
