@@ -1,0 +1,61 @@
+### Crear un Producto
+POST /api/v1/productos HTTP/1.1
+Host: localhost:5001
+Content-Type: application/json
+
+{
+  "name": "Monitor Samsung LU28E590DS",
+  "status": 1,
+  "stock": 50,
+  "description": "Monitor 4K UHD buscador de 28 pulgadas con tecnología FreeSync",
+  "price": 650.00
+}
+
+### Obtener un Producto
+GET /api/v1/productos/1 HTTP/1.1
+Host: localhost:5001
+
+### Actualizar un Producto
+PUT /api/v1/productos/1 HTTP/1.1
+Host: localhost:5001
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "name": "Monitor Samsung LU28E590DS - Actualizado",
+  "status": 1,
+  "stock": 25,
+  "description": "Monitor 4K UHD buscador actualizado",
+  "price": 600.00
+}
+
+### Crear Producto - Validación Fallida (Status Inválido)
+POST /api/v1/productos HTTP/1.1
+Host: localhost:5001
+Content-Type: application/json
+
+{
+  "name": "Laptop HP",
+  "status": 5,
+  "stock": 10,
+  "description": "Laptop de prueba",
+  "price": 1200.00
+}
+
+### Obtener Producto No Encontrado
+GET /api/v1/productos/999 HTTP/1.1
+Host: localhost:5001
+
+### Actualizar Producto - IDs no coinciden
+PUT /api/v1/productos/1 HTTP/1.1
+Host: localhost:5001
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "name": "Producto Diferente",
+  "status": 1,
+  "stock": 10,
+  "description": "Test",
+  "price": 100.00
+}
